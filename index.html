@@ -112,7 +112,7 @@
       </ul>
       <p><strong>La qualité</strong> vient des plateformes, pas de MovieLens : moyenne des notes IMDb, SensCritique (si au moins 50 votes) et AlloCiné spectateurs (si au moins 20 votes), chacune exprimée en écart à la moyenne des 2 032 films. Elle est réduite pour les films peu votés sur IMDb (facteur votes / (votes + 50 000)), pour éviter que des spectacles filmés très bien notés par quelques milliers de personnes passent devant tout le monde.</p>
       <p><strong>Le classement</strong> combine la proximité avec vos curseurs et la qualité. Le poids de la qualité dépend du deuxième curseur : jusqu'à 2 côté films encensés, 0,5 côté films légers (doublé pour les incontournables). Le curseur horreur ↔ romance ajoute un petit bonus aux films du genre choisi.</p>
-      <p><strong>La plateforme de notation conseillée.</strong> Sur 1 972 films notés sur les quatre plateformes, on a mesuré, pour chaque profil, quelle communauté sur-note les mêmes films que lui. Chaque note est d'abord standardisée, pour comparer des goûts et non des sévérités. On calcule ensuite, sur l'ensemble des films, la corrélation entre ce que le profil aime plus que les autres profils et ce que la plateforme note plus haut que les autres plateformes. La plateforme affichée est la moyenne de ces corrélations, pondérée par votre proximité à chaque profil (les barres ci-dessus). Profil par profil : Art et essai → SensCritique (+0,57) ; Cinéphiles du consensus → SensCritique (+0,30), IMDb juste derrière (+0,25) ; Grand spectacle → AlloCiné (+0,42) ; Divertissement léger → AlloCiné ou TMDB (+0,22 chacun) ; Polars et thrillers → AlloCiné, lien faible (+0,14). Sur les mêmes films, SensCritique note le plus sévèrement (57,9/100 en moyenne), AlloCiné a les notes les plus tranchées (59,7), et IMDb (63,8) et TMDB (64,2) sont les plus généreux. Limite : les profils viennent de MovieLens, un public surtout anglophone, alors que SensCritique et AlloCiné sont des communautés françaises.</p>
+      <p><strong>La plateforme de notation conseillée.</strong> Sur 876 films notés sur les cinq plateformes (IMDb, TMDB, SensCritique, AlloCiné et Letterboxd), on a mesuré, pour chaque profil, quelle communauté sur-note les mêmes films que lui. Chaque note est d'abord standardisée, pour comparer des goûts et non des sévérités. On calcule ensuite, sur l'ensemble des films, la corrélation entre ce que le profil aime plus que les autres profils et ce que la plateforme note plus haut que les autres plateformes. La plateforme affichée est la moyenne de ces corrélations, pondérée par votre proximité à chaque profil (les barres ci-dessus). Profil par profil : Art et essai → SensCritique (+0,65), Letterboxd ensuite (+0,40) ; Cinéphiles du consensus → Letterboxd (+0,31) ou SensCritique (+0,28) ; Grand spectacle → TMDB (+0,48) ou AlloCiné (+0,45) ; Polars et thrillers → IMDb (+0,22) ou AlloCiné (+0,19) ; Divertissement léger → TMDB, lien faible (+0,17). Côté sévérité, sur les mêmes films, SensCritique note le plus bas, AlloCiné a les notes les plus tranchées, et Letterboxd, IMDb et TMDB sont plus généreux. Limites : les notes Letterboxd viennent du catalogue What's on?, qui ne couvre que les films les plus populaires (876 des 2 032 films de cette page) ; les profils viennent de MovieLens, un public surtout anglophone, alors que SensCritique et AlloCiné sont des communautés françaises.</p>
       <p><strong>Pourquoi ces dosages : un test sur des spectateurs réels.</strong> Pour 1 022 spectateurs mis de côté, on a calculé leur position avec la moitié de leurs notes, puis vérifié si les films classés en tête parmi l'autre moitié étaient bien ceux qu'ils avaient préférés (note par rapport à leur moyenne, sur les 10 premiers) :</p>
       <table style="border-collapse:collapse;font-size:13.5px">
         <tr><th style="text-align:left;padding:3px 12px 3px 0">Méthode</th><th style="text-align:right;padding:3px 0">Écart de note des 10 premiers</th></tr>
@@ -128,7 +128,7 @@
       <p style="margin-top:8px">Les meilleurs films restent la base d'une bonne recommandation ; la position sur les curseurs apporte un gain modeste mais réel (+0,37 contre +0,33, environ 10 %). Le poids variable de la qualité aide surtout les amateurs de films légers (+0,18 contre +0,16). Le dosage des fans compte peu entre 25 % et 75 % ; 50 % est retenu. Limites : le test ne porte que sur des films que les spectateurs avaient déjà vus, et sur le public de MovieLens.</p>
     </div>
   </details>
-  <footer>Sources : MovieLens 32M (GroupLens, université du Minnesota) ; TMDB ; IMDb ; SensCritique ; AlloCiné. Projet Data Films (Le Wagon), décembre 2026. Données MovieLens : F. M. Harper et J. A. Konstan, « The MovieLens Datasets: History and Context », ACM TiiS 5(4), 2015 ; usage non commercial, sans approbation de GroupLens ni de l'université du Minnesota. This product uses the TMDB API but is not endorsed or certified by TMDB. Information courtesy of IMDb (https://www.imdb.com). Used with permission.</footer>
+  <footer>Sources : MovieLens 32M (GroupLens, université du Minnesota) ; TMDB ; IMDb ; SensCritique ; AlloCiné ; Letterboxd (via l'API What's on?). Projet Data Films (Le Wagon), décembre 2026. Données MovieLens : F. M. Harper et J. A. Konstan, « The MovieLens Datasets: History and Context », ACM TiiS 5(4), 2015 ; usage non commercial, sans approbation de GroupLens ni de l'université du Minnesota. This product uses the TMDB API but is not endorsed or certified by TMDB. Information courtesy of IMDb (https://www.imdb.com). Used with permission.</footer>
 </main>
 
 <script>
@@ -153,20 +153,21 @@ const PROFILS = {
     description: "Vous aimez la tension : thrillers, films d'espionnage, polars et action musclée. Les films d'animation et familiaux vous attirent peu." }
 };
 
-// Proximité de goût profil × plateforme : corrélation, sur 1 972 films, entre ce que le profil aime plus que les autres profils
-// et ce que la plateforme note plus haut que les 3 autres (notes standardisées). Calcul du 07/12/2026.
+// Proximité de goût profil × plateforme : corrélation, sur 876 films notés sur les 5 plateformes, entre ce que le profil
+// aime plus que les autres profils et ce que la plateforme note plus haut que les 4 autres (notes standardisées). Calcul du 07/12/2026.
 const AFFINITE = {
-  "Art et essai":            { "SensCritique": 0.565, "IMDb": -0.174, "TMDB": -0.201, "AlloCiné": -0.330 },
-  "Cinéphiles du consensus": { "SensCritique": 0.299, "IMDb": 0.246, "TMDB": -0.225, "AlloCiné": -0.318 },
-  "Polars et thrillers":     { "SensCritique": -0.174, "IMDb": 0.059, "TMDB": 0.014, "AlloCiné": 0.138 },
-  "Divertissement léger":    { "SensCritique": -0.232, "IMDb": -0.212, "TMDB": 0.219, "AlloCiné": 0.224 },
-  "Grand spectacle":         { "SensCritique": -0.641, "IMDb": 0.042, "TMDB": 0.307, "AlloCiné": 0.421 }
+  "Art et essai":            { "SensCritique": 0.653, "Letterboxd": 0.401, "IMDb": -0.408, "TMDB": -0.433, "AlloCiné": -0.390 },
+  "Cinéphiles du consensus": { "SensCritique": 0.279, "Letterboxd": 0.311, "IMDb": 0.100, "TMDB": -0.237, "AlloCiné": -0.439 },
+  "Polars et thrillers":     { "SensCritique": -0.203, "Letterboxd": -0.230, "IMDb": 0.221, "TMDB": 0.083, "AlloCiné": 0.193 },
+  "Divertissement léger":    { "SensCritique": -0.193, "Letterboxd": 0.076, "IMDb": -0.164, "TMDB": 0.172, "AlloCiné": 0.092 },
+  "Grand spectacle":         { "SensCritique": -0.637, "Letterboxd": -0.430, "IMDb": 0.288, "TMDB": 0.480, "AlloCiné": 0.448 }
 };
 const PLATEFORMES = {
-  "SensCritique": { couleur: "#D55E00", texte: "La communauté la plus exigeante (57,9/100 en moyenne sur les mêmes films) : elle valorise le cinéma d'auteur et les films acclamés, et boude les blockbusters." },
+  "SensCritique": { couleur: "#D55E00", texte: "La communauté la plus exigeante : sur les mêmes films, elle donne la note la plus basse une fois sur deux. Elle valorise le cinéma d'auteur et les films acclamés, et boude les blockbusters." },
+  "Letterboxd":   { couleur: "#CC79A7", texte: "Une communauté cinéphile mais généreuse dans ses notes : comme SensCritique, elle préfère le cinéma d'auteur aux blockbusters, sans être plus sévère que la moyenne." },
   "AlloCiné":     { couleur: "#E69F00", texte: "Des avis tranchés (les notes les plus étalées) : sa communauté apprécie le grand spectacle et le divertissement." },
-  "TMDB":         { couleur: "#56B4E9", texte: "Une communauté indulgente (64,2/100 en moyenne), proche des amateurs de divertissement et de grand spectacle." },
-  "IMDb":         { couleur: "#009E73", texte: "La note du consensus mondial : elle suit la moyenne des autres plateformes sans pencher d'un côté, et rejoint les goûts des cinéphiles du consensus." }
+  "TMDB":         { couleur: "#56B4E9", texte: "Une communauté indulgente, proche des amateurs de grand spectacle et de divertissement, y compris pour des films mal notés ailleurs." },
+  "IMDb":         { couleur: "#009E73", texte: "La note du consensus mondial : généreuse et sans parti pris marqué, elle rejoint surtout les amateurs de polars et de thrillers." }
 };
 
 // Films emblématiques : titre, année, genre, note moyenne dans le noyau du profil (sur 5)
